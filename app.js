@@ -939,6 +939,7 @@
     const params = new URLSearchParams(qs || "");
     window.scrollTo({ top: 0, behavior: "auto" });
     updateAuthLink();
+    if (window.SSOwnerAdmin && window.SSOwnerAdmin.handle(path, params)) return;
     if (path === "/" || path === "") return viewHome();
     if (path === "/search") return viewSearch(params);
     if (path.startsWith("/space/")) return viewSpace(decodeURIComponent(path.slice(7)));

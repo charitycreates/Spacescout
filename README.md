@@ -63,10 +63,11 @@ What is live:
 - Booking: `request_booking` calculates the price and the 10% commission on the server, holds the slot, and blocks overlapping bookings.
 - My bookings: customers see their own bookings after signing in.
 
-Not yet connected to the database (still browser-only in this version):
-- Owner listing submission, owner calendar and owner dashboard.
-- Admin approval, admin payment confirmation and the commission setting.
-- Contact details entered in the booking form are not stored yet.
+Owners and admins (signed in with the right role):
+- Owners create listings, which the database holds as "pending review". They accept or decline booking requests and see the customer's name and phone for those bookings.
+- Admins approve or reject listings, verify owners, see all bookings, confirm payments, and set the commission. Every change is checked by the database.
+
+Still browser-only: the commission used for the price shown on a space page reads the default 10% until the page reloads from the database. Customer email is not shown to owners.
 
 Setup steps:
 1. In Supabase, Authentication > Sign In / Providers, decide whether email confirmation is required. If it is on, new accounts must confirm their email before they can sign in.

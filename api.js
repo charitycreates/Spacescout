@@ -142,6 +142,8 @@ window.SSApi = (function () {
   const confirmPayment = (bookingId, reference) => authed("/rest/v1/rpc/confirm_payment", { method: "POST", body: { p_booking: bookingId, p_reference: reference } });
   const adminOwners = () => authed("/rest/v1/owners?select=*,profiles(full_name)&order=created_at.desc");
   const setVerification = (ownerId, verification) => authed(`/rest/v1/owners?id=eq.${ownerId}`, { method: "PATCH", body: { verification }, headers: { Prefer: "return=representation" } });
+  const decideBooking = (id, status) => authed(`/rest/v1/bookings?id=eq.${id}`, { method: "PATCH", body: { status }, headers: { Prefer: "return=representation" } });
+  const bookingContact = (id) => authed("/rest/v1/rpc/booking_contact", { method: "POST", body: { p_booking: id } });
   const setCommissionPercent = (value) => authed("/rest/v1/platform_settings?key=eq.commission_percent", { method: "PATCH", body: { value }, headers: { Prefer: "return=representation" } });
 
   return {
@@ -150,7 +152,8 @@ window.SSApi = (function () {
     categories, approvedSpaces, space, busy, commissionPercent,
     requestBooking, myBookings, booking, cancelBooking,
     ownerSpaces, ownerBookings, submitListing,
-    adminSpaces, setSpaceStatus, adminBookings, confirmPayment, adminOwners, setVerification, setCommissionPercent
+    adminSpaces, setSpaceStatus, adminBookings, confirmPayment, adminOwners, setVerification, setCommissionPercent,
+    decideBooking, bookingContact
   };
 })();
 if (typeof module !== "undefined") module.exports = window.SSApi;
