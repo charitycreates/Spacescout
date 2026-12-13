@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpaceScout · Find and book spaces in Kampala</title>
+  <meta name="description" content="Discover and book meeting rooms, creative studios, event venues and unique spaces across Kampala." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2330213D'/%3E%3Cpath d='M16 6 C16.8 13.2 18.8 15.2 26 16 C18.8 16.8 16.8 18.8 16 26 C15.2 18.8 13.2 16.8 6 16 C13.2 15.2 15.2 13.2 16 6Z' fill='%23D7A86E'/%3E%3C/svg%3E" />
+  <link href="https://fonts.googleapis.com/css2?family=Gloock&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a href="#/" class="logo" aria-label="SpaceScout home">
+        <span class="wordmark"><span class="wm-space">Space</span><span class="wm-scout">Scout</span><svg class="wm-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C12.8 7.6 16.4 11.2 24 12C16.4 12.8 12.8 16.4 12 24C11.2 16.4 7.6 12.8 0 12C7.6 11.2 11.2 7.6 12 0Z" fill="#D7A86E"/></svg></span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="#/search">Explore</a>
+        <a href="#/owners">List your space</a>
+        <a href="#/dashboard">My bookings</a>
+      </nav>
+      <div class="topbar__actions">
+        <a href="#/search" class="btn btn--primary btn--sm">Book a space</a>
+        <a href="#/account" id="authLink" class="btn btn--ghost btn--sm">Sign in</a>
+        <a href="#/admin" class="btn btn--ghost btn--sm">Admin</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="app" class="main" tabindex="-1"></main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div>
+        <a href="#/" class="logo" aria-label="SpaceScout home">
+          <span class="wordmark"><span class="wm-space">Space</span><span class="wm-scout">Scout</span><svg class="wm-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C12.8 7.6 16.4 11.2 24 12C16.4 12.8 12.8 16.4 12 24C11.2 16.4 7.6 12.8 0 12C7.6 11.2 11.2 7.6 12 0Z" fill="#D7A86E"/></svg></span>
+        </a>
+        <p class="muted small">Kampala-first marketplace for discovering and booking rentable spaces.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <a href="#/search">All spaces</a>
+        <a href="#/search?cat=meeting">Meeting rooms</a>
+        <a href="#/search?cat=studio">Studios</a>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <a href="#/faq">FAQ</a>
+        <a href="#/policies">Cancellation policy</a>
+        <a href="#/owners">Owner guide</a>
+      </div>
+      <div>
+        <h4>Legal</h4>
+        <a href="#/policies">Terms and privacy</a>
+        <span class="muted small">Demonstration data only. Payments are confirmed manually in this version.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="api.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
