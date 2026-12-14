@@ -157,96 +157,95 @@
     }
   }
 
-  // ---------- Owner calendar: 24-hour timeline, like a hotel room chart ----------
-  // Each row is a day. Columns are the 24 hours (Kampala time). Bookings are bars.
-  // Tap a free hour to block it. Tap a blocked hour to open it. Booked hours are locked.
-  async function renderCalendar(body, spaceId, weekOffset = 0) {
+  // ---------- Owner calendar: one day at a time, hours down the side ----------
+  // Tap a day to open it. Tap a free hour to block it. Tap a blocked hour to open it.
+  // Booked hours are locked. All times are Kampala time.
+  async function renderCalendar(body, spaceId, state = {}) {
     const spaces = await SSApi.ownerSpaces();
     if (!spaces.length) { body.innerHTML = `<div class="empty"><h3>No listings yet</h3><p>Add a space first, then manage its calendar here.</p></div>`; return; }
     const space = spaces.find((s) => s.id === spaceId) || spaces[0];
+    const HOUR = 3600000;
     const todayKla = kla(new Date()).toISOString().slice(0, 10);
-    const DAYS = 7;
-    const days = [];
-    for (let i = 0; i < DAYS; i++) {
-      const d = new Date(todayKla + "T00:00:00Z");
-      d.setUTCDate(d.getUTCDate() + weekOffset * DAYS + i);
-      days.push(d.toISOString().slice(0, 10));
-    }
+    const addDays = (date, n) => { const d = new Date(date + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+    const day = state.day || todayKla;
+    const chipStart = state.chipStart || todayKla;
+    const chips = Array.from({ length: 7 }, (_, i) => addDays(chipStart, i));
+    const dayName = (date) => new Date(date + "T00:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+    const dayLong = (date) => new Date(date + "T00:00:00Z").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+
     const [blocks, bookings] = await Promise.all([SSApi.ownerBlocks(space.id), SSApi.spaceBookings(space.id)]);
     const blockList = blocks.map((r) => ({ id: r.id, ...SSApi.parsePgRange(r.during) }));
     const bookList = bookings
       .filter((b) => ["pending", "awaiting_payment", "confirmed"].includes(b.status))
       .map((b) => ({ id: b.id, ref: b.reference, guests: b.guests, status: b.status, ...SSApi.parsePgRange(b.during) }));
-    const HOUR = 3600000;
-    const midnight = (date) => new Date(date + "T00:00:00+03:00");
-    // Clip a list of ranges to one day, as whole hours 0-24.
-    const onDay = (list, date) => {
-      const m = midnight(date).getTime();
-      return list
-        .filter((r) => r.end.getTime() > m && r.start.getTime() < m + 24 * HOUR)
-        .map((r) => ({
-          ...r,
-          from: Math.max(0, Math.round((r.start.getTime() - m) / HOUR)),
-          to: Math.min(24, Math.round((r.end.getTime() - m) / HOUR))
-        }));
-    };
-    const dayName = (date) => new Date(date + "T00:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
-    const hourHead = Array.from({ length: 24 }, (_, h) => `<div class="tl__hour">${pad2(h)}</div>`).join("");
 
-    const row = (date) => {
-      const m = midnight(date).getTime();
-      const bks = onDay(bookList, date);
-      const blks = onDay(blockList, date);
-      const blockedBy = new Array(24).fill(null);
-      blks.forEach((b) => { for (let h = b.from; h < b.to; h++) blockedBy[h] = b.id; });
-      const cells = Array.from({ length: 24 }, (_, h) => {
-        const col = `grid-column:${h + 2};grid-row:1`;
-        if (bks.some((b) => h >= b.from && h < b.to)) return `<span class="tl__under" style="${col}" aria-hidden="true"></span>`;
-        const label = `${dayName(date)} ${pad2(h)}:00`;
-        if (blockedBy[h]) return `<button type="button" class="tl__cell tl__cell--blocked" style="${col}" data-unblock="${esc(blockedBy[h])}" aria-label="${esc(label)}, blocked. Tap to open"></button>`;
-        const from = new Date(m + h * HOUR).toISOString();
-        const to = new Date(m + (h + 1) * HOUR).toISOString();
-        return `<button type="button" class="tl__cell" style="${col}" data-from="${from}" data-to="${to}" aria-label="${esc(label)}, free. Tap to block"></button>`;
-      }).join("");
-      const bars = bks.map((b) => `<div class="tl__bar" style="grid-column:${b.from + 2} / ${b.to + 2}" title="${esc(b.ref)} · ${b.guests} guests · ${esc(b.status.replace(/_/g, " "))}">${esc(b.ref)}</div>`).join("");
-      const isToday = date === todayKla;
-      return `<div class="tl__row"><div class="tl__day${isToday ? " tl__day--today" : ""}" style="grid-column:1;grid-row:1">${esc(dayName(date))}${isToday ? '<span class="tl__tag">Today</span>' : ""}</div>${cells}${bars}</div>`;
-    };
+    const m = new Date(day + "T00:00:00+03:00").getTime();
+    // Ranges that touch this day, as whole hours 0-24 of the day.
+    const onDay = (list) => list
+      .filter((r) => r.end.getTime() > m && r.start.getTime() < m + 24 * HOUR)
+      .map((r) => ({
+        ...r,
+        from: Math.max(0, Math.round((r.start.getTime() - m) / HOUR)),
+        to: Math.min(24, Math.round((r.end.getTime() - m) / HOUR))
+      }));
+    const bks = onDay(bookList);
+    const blks = onDay(blockList);
+
+    const rows = Array.from({ length: 24 }, (_, h) => {
+      const time = `${pad2(h)}:00`;
+      const bk = bks.find((b) => h >= b.from && h < b.to);
+      if (bk) {
+        const startsBefore = bk.start.getTime() < m;
+        const text = h === bk.from
+          ? `<span class="dl__bk">${esc(bk.ref)} · ${bk.guests} guests · ${esc(bk.status.replace(/_/g, " "))}${startsBefore ? " · from the day before" : ""}</span>`
+          : `<span class="dl__cont">continues</span>`;
+        return `<div class="dl__row dl__row--booked"><span class="dl__time">${time}</span><span class="dl__cell">${text}</span></div>`;
+      }
+      const bl = blks.find((b) => h >= b.from && h < b.to);
+      if (bl) return `<button type="button" class="dl__row dl__row--blocked" data-unblock="${esc(bl.id)}" aria-label="${time} blocked. Tap to open"><span class="dl__time">${time}</span><span class="dl__cell">Blocked · tap to open</span></button>`;
+      const from = new Date(m + h * HOUR).toISOString();
+      const to = new Date(m + (h + 1) * HOUR).toISOString();
+      return `<button type="button" class="dl__row dl__row--free" data-from="${from}" data-to="${to}" aria-label="${time} free. Tap to block"><span class="dl__time">${time}</span><span class="dl__cell">Free · tap to block</span></button>`;
+    }).join("");
 
     body.innerHTML = `
       <div class="cal-top">
         <div class="field cal-space"><label for="calSpace">Space</label>
           <select id="calSpace">${spaces.map((s) => `<option value="${esc(s.id)}" ${s.id === space.id ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></div>
         <div class="cal-nav">
-          <button type="button" class="btn btn--ghost btn--sm" data-week="-1">Earlier</button>
-          <button type="button" class="btn btn--ghost btn--sm" data-week="0">Today</button>
-          <button type="button" class="btn btn--ghost btn--sm" data-week="1">Later</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-nav="earlier">Earlier</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-nav="today">Today</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-nav="later">Later</button>
         </div>
       </div>
+      <div class="dl__chips" role="group" aria-label="Choose a day">
+        ${chips.map((d) => `<button type="button" class="dl__chip${d === day ? " on" : ""}${d === todayKla ? " today" : ""}" data-day="${d}" aria-pressed="${d === day}">${esc(dayName(d))}</button>`).join("")}
+      </div>
+      <h2 class="dl__title">${esc(dayLong(day))}${day === todayKla ? ' <span class="tl__tag">Today</span>' : ""}</h2>
       <div class="cal-legend">
         <span><i class="sw sw--free"></i>Free: tap to block</span>
         <span><i class="sw sw--blocked"></i>Blocked: tap to open</span>
         <span><i class="sw sw--booked"></i>Booked</span>
-        <span class="muted">All times Kampala time, 24 hours</span>
+        <span class="muted">Kampala time, 24 hours</span>
       </div>
-      <div class="tl-wrap"><div class="tl">
-        <div class="tl__row tl__row--head"><div class="tl__day" style="grid-column:1;grid-row:1"></div>${hourHead}</div>
-        ${days.map(row).join("")}
-      </div></div>`;
+      <div class="dl">${rows}</div>`;
 
-    document.getElementById("calSpace").addEventListener("change", (e) => renderCalendar(body, e.target.value, 0));
-    body.querySelectorAll("[data-week]").forEach((b) => b.addEventListener("click", () => {
-      const next = b.dataset.week === "0" ? 0 : weekOffset + Number(b.dataset.week);
-      renderCalendar(body, space.id, next);
+    const again = (patch) => renderCalendar(body, space.id, { day, chipStart, ...patch });
+    document.getElementById("calSpace").addEventListener("change", (e) => renderCalendar(body, e.target.value, { day, chipStart }));
+    body.querySelectorAll("[data-day]").forEach((b) => b.addEventListener("click", () => again({ day: b.dataset.day })));
+    body.querySelectorAll("[data-nav]").forEach((b) => b.addEventListener("click", () => {
+      if (b.dataset.nav === "today") return renderCalendar(body, space.id, { day: todayKla, chipStart: todayKla });
+      const shift = b.dataset.nav === "later" ? 7 : -7;
+      again({ chipStart: addDays(chipStart, shift) });
     }));
     body.querySelectorAll("[data-from]").forEach((b) => b.addEventListener("click", async () => {
       b.disabled = true;
-      try { await SSApi.addBlock(space.id, b.dataset.from, b.dataset.to); toast("Hour blocked"); renderCalendar(body, space.id, weekOffset); }
+      try { await SSApi.addBlock(space.id, b.dataset.from, b.dataset.to); toast("Hour blocked"); again({}); }
       catch (e) { toast(e.message); b.disabled = false; }
     }));
     body.querySelectorAll("[data-unblock]").forEach((b) => b.addEventListener("click", async () => {
       b.disabled = true;
-      try { await SSApi.removeBlock(b.dataset.unblock); toast("Hour opened"); renderCalendar(body, space.id, weekOffset); }
+      try { await SSApi.removeBlock(b.dataset.unblock); toast("Hour opened"); again({}); }
       catch (e) { toast(e.message); b.disabled = false; }
     }));
   }
