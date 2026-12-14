@@ -193,7 +193,8 @@ th { color: var(--slate); font-weight: 600; font-size: .8rem; background: var(--
 
 /* Toast */
 .toast { position: fixed; left: 50%; bottom: 1.25rem; transform: translate(-50%, 140%); background: var(--navy); color: var(--white); padding: .8rem 1.1rem; border-radius: 12px; box-shadow: var(--shadow); transition: transform .25s ease; z-index: 50; max-width: calc(100% - 2rem); font-size: .92rem; }
-.toast.show { transform: translate(-50%, 0); }
+.toast { opacity: 0; visibility: hidden; pointer-events: none; }
+.toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
 
 /* Mobile topbar */
 @media (max-width: 760px) {
@@ -269,3 +270,32 @@ body { font-family: var(--font-body); }
 .rating .ico { width: 1em; height: 1em; vertical-align: -0.15em; }
 .link-btn .ico { width: 1em; height: 1em; vertical-align: -0.15em; }
 .btn .ico { width: 1em; height: 1em; }
+
+/* ---------- Owner calendar timeline ---------- */
+.cal-top { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; justify-content: space-between; margin-bottom: .75rem; }
+.cal-space { margin: 0; min-width: 220px; }
+.cal-nav { display: flex; gap: .5rem; }
+.cal-legend { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; font-size: .85rem; margin: .25rem 0 1rem; color: #4b3d5c; }
+.cal-legend span { display: inline-flex; align-items: center; gap: .4rem; }
+.sw { display: inline-block; width: 14px; height: 14px; border-radius: 4px; }
+.sw--free { background: #fff; border: 1px solid #d8cfc2; }
+.sw--blocked { background: repeating-linear-gradient(45deg, #d9cdb9 0 4px, #f5f0e9 4px 8px); border: 1px solid #c9bca6; }
+.sw--booked { background: #30213D; }
+.tl-wrap { overflow-x: auto; border: 1px solid #e3dccf; border-radius: 14px; background: #fff; }
+.tl { min-width: 1080px; }
+.tl__row { display: grid; grid-template-columns: 128px repeat(24, minmax(32px, 1fr)); position: relative; }
+.tl__row + .tl__row { border-top: 1px solid #efe9de; }
+.tl__row--head { position: sticky; top: 0; background: #faf7f2; z-index: 3; }
+.tl__hour { font-size: .72rem; color: #6d6178; text-align: center; padding: .55rem 0; font-variant-numeric: tabular-nums; border-left: 1px solid #efe9de; }
+.tl__day { position: sticky; left: 0; z-index: 2; background: #fff; padding: .6rem .75rem; font-size: .85rem; font-weight: 600; color: #30213D; display: flex; flex-direction: column; justify-content: center; gap: .15rem; border-right: 1px solid #e3dccf; }
+.tl__row--head .tl__day { background: #faf7f2; }
+.tl__day--today { color: #30213D; }
+.tl__tag { font-size: .68rem; font-weight: 600; color: #7a5a22; background: #f3e6cf; border-radius: 999px; padding: .05rem .5rem; width: max-content; }
+.tl__cell { height: 46px; border: 0; border-left: 1px solid #efe9de; background: #fff; cursor: pointer; padding: 0; margin: 0; }
+.tl__cell:hover { background: #f5efe4; }
+.tl__cell:focus-visible { outline: 2px solid #A78BCA; outline-offset: -2px; }
+.tl__cell--blocked { background: repeating-linear-gradient(45deg, #ece3d3 0 5px, #f7f2ea 5px 10px); }
+.tl__cell--blocked:hover { background: repeating-linear-gradient(45deg, #e2d6c1 0 5px, #f1e9db 5px 10px); }
+.tl__under { border-left: 1px solid #efe9de; }
+.tl__bar { grid-row: 1; align-self: center; height: 32px; margin: 0 2px; background: #30213D; color: #F5F0E9; border-radius: 8px; font-size: .72rem; font-weight: 600; display: flex; align-items: center; padding: 0 .5rem; overflow: hidden; white-space: nowrap; z-index: 1; box-shadow: 0 1px 2px rgba(48,33,61,.25); }
+.tl__bar::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #D7A86E; margin-right: .4rem; flex: none; }
