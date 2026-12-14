@@ -73,9 +73,9 @@
           <div class="card__meta"><span>Up to ${s.capacity} guests</span><span>${s.approval === "instant" ? "Instant booking" : "Owner approval"}</span></div>
           <div class="card__foot">
             <div class="card__price">${fmt(s.pricing.hourly)} <span>/ hour</span></div>
-            <button class="link-btn" data-fav="${esc(s.id)}" aria-pressed="${fav}">${fav ? "${window.SS_ICONS.heartFill} Saved" : "${window.SS_ICONS.heart} Save"}</button>
+            <button class="link-btn" data-fav="${esc(s.id)}" aria-pressed="${fav}">${fav ? `${window.SS_ICONS.heartFill} Saved` : `${window.SS_ICONS.heart} Save`}</button>
           </div>
-          <div class="card__meta">${s.rating ? `<span class="rating">${window.SS_ICONS.star} ${s.rating}</span>` : `<span>No reviews yet</span>`}</div>
+          ${s.rating ? `<div class="card__meta"><span class="rating">${window.SS_ICONS.star} ${s.rating}</span></div>` : ""}
         </div>
       </article>`;
   }
