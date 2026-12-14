@@ -8,6 +8,7 @@
   const pad2 = (n) => String(n).padStart(2, "0");
   const kla = (d) => new Date(d.getTime() + 3 * 3600000);
   const catName = (id) => (window.SS_CATEGORIES.find((c) => c.id === id) || {}).name || id;
+  const startIso = (date, h) => `${date}T${pad2(h)}:00:00+03:00`;
   const label = (s) => String(s).replace(/_/g, " ");
   const badge = (s) => `<span class="status status--${esc(s)}">${esc(label(s))}</span>`;
   const setTitle = (t) => { document.title = t + " · SpaceScout"; };
@@ -109,12 +110,13 @@
       return message("Owner account needed", "This dashboard is for space owners.", "#/account", "Account");
     }
     app.innerHTML = `<section class="container section"><h1>Owner dashboard</h1>
-      ${tabs([["listings", "My listings"], ["requests", "Booking requests"]], tab)}
+      ${tabs([["listings", "My listings"], ["requests", "Booking requests"], ["calendar", "Calendar"]], tab)}
       <div id="ownerBody" style="margin-top:1rem"><p class="muted">Loading…</p></div>
       <p style="margin-top:1rem"><a class="btn btn--ghost" href="#/owner/new">Add a new space</a></p></section>`;
     bindTabs((t) => ownerDashboard(t));
     const body = document.getElementById("ownerBody");
     try {
+      if (tab === "calendar") { await renderCalendar(body); return; }
       if (tab === "requests") {
         const rows = await SSApi.ownerBookings();
         if (!rows.length) { body.innerHTML = `<div class="empty"><h3>No booking requests yet</h3><p>Requests for your spaces appear here.</p></div>`; return; }
@@ -153,6 +155,69 @@
     } catch (err) {
       body.innerHTML = `<p class="notice">${esc(err.message)}</p>`;
     }
+  }
+
+  // ---------- Owner calendar ----------
+  // Free hours can be blocked and unblocked. Hours with a booking are locked.
+  async function renderCalendar(body, spaceId, weekOffset = 0) {
+    const spaces = await SSApi.ownerSpaces();
+    if (!spaces.length) { body.innerHTML = `<div class="empty"><h3>No listings yet</h3><p>Add a space first, then manage its calendar here.</p></div>`; return; }
+    const space = spaces.find((s) => s.id === spaceId) || spaces[0];
+    const todayKla = kla(new Date()).toISOString().slice(0, 10);
+    const days = [];
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(todayKla + "T00:00:00Z");
+      d.setUTCDate(d.getUTCDate() + weekOffset * 7 + i);
+      days.push(d.toISOString().slice(0, 10));
+    }
+    const HOURS = [];
+    for (let h = 8; h <= 20; h++) HOURS.push(h);
+    const [blocks, bookings] = await Promise.all([SSApi.ownerBlocks(space.id), SSApi.spaceBookings(space.id)]);
+    const ranges = (rows) => rows.map((r) => ({ id: r.id, ...SSApi.parsePgRange(r.during || r.range) }));
+    const blockList = ranges(blocks);
+    const bookList = bookings
+      .filter((b) => ["pending", "awaiting_payment", "confirmed"].includes(b.status))
+      .map((b) => ({ id: b.id, ...SSApi.parsePgRange(b.during) }));
+    const overlaps = (list, a, b) => list.find((r) => r.start < b && r.end > a);
+    const slot = (date, h) => {
+      const a = new Date(startIso(date, h)), b = new Date(startIso(date, h + 1));
+      if (overlaps(bookList, a, b)) return { state: "booked" };
+      const blk = overlaps(blockList, a, b);
+      if (blk) return { state: "blocked", id: blk.id };
+      return { state: "free", from: startIso(date, h), to: startIso(date, h + 1) };
+    };
+    const dayLabel = (date) => {
+      const d = new Date(date + "T00:00:00Z");
+      return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+    };
+    body.innerHTML = `
+      <div class="actions" style="justify-content:space-between;align-items:center">
+        <div class="field" style="margin:0"><label for="calSpace">Space</label>
+          <select id="calSpace">${spaces.map((s) => `<option value="${esc(s.id)}" ${s.id === space.id ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></div>
+        <div class="seg" role="group" aria-label="Week"><button type="button" data-week="-1">Previous week</button><button type="button" data-week="1">Next week</button></div>
+      </div>
+      <p class="muted small">Tap a free hour to block it. Tap a blocked hour to open it again. Booked hours cannot be changed here.</p>
+      <div class="table-wrap cal"><table class="cal__table">
+        <thead><tr><th>Time</th>${days.map((d) => `<th>${esc(dayLabel(d))}</th>`).join("")}</tr></thead>
+        <tbody>${HOURS.map((h) => `<tr><th scope="row">${pad2(h)}:00</th>${days.map((d) => {
+          const s = slot(d, h);
+          const txt = s.state === "booked" ? "Booked" : s.state === "blocked" ? "Blocked" : "Free";
+          const attrs = s.state === "free" ? `data-from="${s.from}" data-to="${s.to}"` : s.state === "blocked" ? `data-block="${esc(s.id)}"` : "disabled";
+          return `<td><button type="button" class="cal__slot cal__slot--${s.state}" ${attrs} aria-label="${esc(dayLabel(d))} ${pad2(h)}:00, ${txt}">${txt}</button></td>`;
+        }).join("")}</tr>`).join("")}</tbody>
+      </table></div>`;
+    document.getElementById("calSpace").addEventListener("change", (e) => renderCalendar(body, e.target.value, 0));
+    body.querySelectorAll("[data-week]").forEach((b) => b.addEventListener("click", () => renderCalendar(body, space.id, weekOffset + Number(b.dataset.week))));
+    body.querySelectorAll("[data-from]").forEach((b) => b.addEventListener("click", async () => {
+      b.disabled = true;
+      try { await SSApi.addBlock(space.id, b.dataset.from, b.dataset.to); toast("Hour blocked"); renderCalendar(body, space.id, weekOffset); }
+      catch (e) { toast(e.message); b.disabled = false; }
+    }));
+    body.querySelectorAll("[data-block]").forEach((b) => b.addEventListener("click", async () => {
+      b.disabled = true;
+      try { await SSApi.removeBlock(b.dataset.block); toast("Hour opened"); renderCalendar(body, space.id, weekOffset); }
+      catch (e) { toast(e.message); b.disabled = false; }
+    }));
   }
 
   // ---------- Admin ----------

@@ -142,6 +142,10 @@ window.SSApi = (function () {
   const confirmPayment = (bookingId, reference) => authed("/rest/v1/rpc/confirm_payment", { method: "POST", body: { p_booking: bookingId, p_reference: reference } });
   const adminOwners = () => authed("/rest/v1/owners?select=*,profiles(full_name)&order=created_at.desc");
   const setVerification = (ownerId, verification) => authed(`/rest/v1/owners?id=eq.${ownerId}`, { method: "PATCH", body: { verification }, headers: { Prefer: "return=representation" } });
+  const ownerBlocks = (spaceId) => authed(`/rest/v1/availability_blocks?select=id,during,reason&space_id=eq.${spaceId}`);
+  const addBlock = (spaceId, fromIso, toIso) => authed("/rest/v1/availability_blocks", { method: "POST", body: { space_id: spaceId, during: `[${fromIso},${toIso})`, reason: "Blocked by owner" }, headers: { Prefer: "return=representation" } });
+  const removeBlock = (id) => authed(`/rest/v1/availability_blocks?id=eq.${id}`, { method: "DELETE" });
+  const spaceBookings = (spaceId) => authed(`/rest/v1/bookings?select=${BOOKING_COLS}&space_id=eq.${spaceId}`);
   const decideBooking = (id, status) => authed(`/rest/v1/bookings?id=eq.${id}`, { method: "PATCH", body: { status }, headers: { Prefer: "return=representation" } });
   const bookingContact = (id) => authed("/rest/v1/rpc/booking_contact", { method: "POST", body: { p_booking: id } });
   const setCommissionPercent = (value) => authed("/rest/v1/platform_settings?key=eq.commission_percent", { method: "PATCH", body: { value }, headers: { Prefer: "return=representation" } });
@@ -153,7 +157,7 @@ window.SSApi = (function () {
     requestBooking, myBookings, booking, cancelBooking,
     ownerSpaces, ownerBookings, submitListing,
     adminSpaces, setSpaceStatus, adminBookings, confirmPayment, adminOwners, setVerification, setCommissionPercent,
-    decideBooking, bookingContact
+    decideBooking, bookingContact, ownerBlocks, addBlock, removeBlock, spaceBookings
   };
 })();
 if (typeof module !== "undefined") module.exports = window.SSApi;
