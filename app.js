@@ -480,7 +480,7 @@
           </div>
           <div id="tab-profile" hidden>
             <h1 style="font-size:1.8rem">Profile</h1>
-            <div class="panel"><p class="muted" style="margin:0">Name: ${esc((state.user || {}).name || "Not set")}<br/>Email: ${esc((state.user || {}).email || "Not set")}<br/>Phone: ${esc((state.user || {}).phone || "Not set")}</p></div>
+            <div class="panel" id="profileBox"><p class="muted" style="margin:0">Loading your details…</p></div>
           </div>
         </div>
       </section>`;
@@ -496,6 +496,14 @@
       app.querySelector(".side button:not([data-tab])").setAttribute("aria-current", "true");
       Object.values(tabs).forEach((id) => (document.getElementById(id).hidden = true));
       document.getElementById("tab-bookings").hidden = false;
+    });
+    // Fill the Profile tab from the signed-in account.
+    Promise.all([SSApi.myProfile().catch(() => null)]).then(([p]) => {
+      const box = document.getElementById("profileBox");
+      if (!box) return;
+      const u = SSApi.currentUser() || {};
+      const role = p && p.role === "owner" ? "Space owner" : p && p.role === "admin" ? "Admin" : "Customer";
+      box.innerHTML = `<p class="muted" style="margin:0">Name: ${esc((p && p.full_name) || "Not set")}<br/>Email: ${esc(u.email || "Not set")}<br/>Phone: ${esc((p && p.phone) || "Not set")}<br/>Account type: ${esc(role)}</p>`;
     });
   }
 
