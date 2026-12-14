@@ -386,7 +386,7 @@
       location.hash = "#/booking/" + booking.ref;
     });
 
-    app.querySelectorAll("[data-fav]").forEach((b) => b.addEventListener("click", () => toggleFav(b.dataset.fav)));
+    // Save buttons on cards and detail pages are handled by one listener on the page (see boot).
   }
 
   function toggleFav(id) {
@@ -957,6 +957,14 @@
     return viewNotFound();
   }
 
+  // One listener for every Save button, on any page, including cards on Explore and search.
+  app.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("[data-fav]");
+    if (!b) return;
+    e.preventDefault();
+    e.stopPropagation();
+    toggleFav(b.dataset.fav);
+  });
   window.addEventListener("hashchange", route);
   app.innerHTML = `<section class="container section"><p class="muted">Loading spaces…</p></section>`;
   loadCatalogue().then(route);
