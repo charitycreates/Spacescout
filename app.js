@@ -894,10 +894,10 @@
             ${up ? `
             <div class="field"><label for="a-role">I want to</label>
               <select id="a-role"><option value="customer">Book spaces</option><option value="owner">List my space</option></select></div>
-            <div class="field"><label for="a-name">Full name</label><input id="a-name" autocomplete="name" required /></div>
-            <div class="field"><label for="a-phone">Phone</label><input id="a-phone" type="tel" autocomplete="tel" required /></div>
-            <div class="field" id="biz-field" hidden><label for="a-biz">Business name</label><input id="a-biz" autocomplete="organization" /></div>` : ""}
-            <div class="field"><label for="a-email">Email</label><input id="a-email" type="email" autocomplete="email" required /></div>
+            <div class="field"><label for="a-name">Full name</label><input id="a-name" autocomplete="name" maxlength="80" required /></div>
+            <div class="field"><label for="a-phone">Phone</label><input id="a-phone" type="tel" autocomplete="tel" maxlength="20" required /></div>
+            <div class="field" id="biz-field" hidden><label for="a-biz">Business name</label><input id="a-biz" autocomplete="organization" maxlength="80" /></div>` : ""}
+            <div class="field"><label for="a-email">Email</label><input id="a-email" type="email" autocomplete="email" maxlength="120" required /></div>
             <div class="field"><label for="a-pass">Password${up ? " (at least 8 characters)" : ""}</label>
               <input id="a-pass" type="password" autocomplete="${up ? "new-password" : "current-password"}" required /></div>
             <button class="btn btn--primary btn--block" type="submit" id="authBtn">${up ? "Create account" : "Sign in"}</button>
@@ -909,6 +909,13 @@
       if (role) role.addEventListener("change", () => { document.getElementById("biz-field").hidden = role.value !== "owner"; });
       document.getElementById("authForm").addEventListener("submit", async (e) => {
         e.preventDefault();
+        const emailBox = document.getElementById("a-email");
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailBox.value.trim())) {
+          const msg0 = document.getElementById("authMsg");
+          msg0.textContent = "Enter a valid email address, such as name@example.com.";
+          msg0.hidden = false;
+          return;
+        }
         const msg = document.getElementById("authMsg");
         const show = (t) => { msg.textContent = t; msg.hidden = false; };
         msg.hidden = true;
@@ -941,6 +948,57 @@
     draw();
   }
 
+  // ---------- Terms and privacy (draft: items in [brackets] must be completed before launch) ----------
+  function viewPolicies() {
+    setTitle("Terms and privacy");
+    const h = (id, t) => `<h2 id="${id}">${t}</h2>`;
+    const p = (t) => `<p>${t}</p>`;
+    const li = (items) => `<ul>${items.map((x) => `<li>${x}</li>`).join("")}</ul>`;
+    app.innerHTML = `
+      <section class="container section legal">
+        <h1>Terms and privacy</h1>
+        <p class="muted">Last updated: [date]. These terms apply to everyone who uses SpaceScout.</p>
+        <nav class="legal__toc" aria-label="On this page">
+          <a href="#terms">Terms of use</a><a href="#cancel">Bookings, fees and cancellations</a><a href="#privacy">Privacy notice</a>
+        </nav>
+
+        ${h("terms", "Terms of use")}
+        ${p("SpaceScout is an online marketplace run by [company legal name], Kampala, Uganda. We connect people who want to book spaces with the people who own them. We do not own the spaces listed on SpaceScout.")}
+        ${li([
+          "<strong>Accounts.</strong> Give accurate details and keep your password private. You are responsible for activity on your account.",
+          "<strong>Owners.</strong> Listings must describe the space accurately and you must be allowed to rent it. SpaceScout reviews listings and may verify owners before a listing goes live. We may pause or remove a listing that breaks these terms.",
+          "<strong>Customers.</strong> Follow the owner's rules for the space. You are responsible for the space and any damage during your booking.",
+          "<strong>Acceptable use.</strong> Do not post false listings, make fake bookings, write fake reviews, harass anyone, or use SpaceScout for anything illegal."
+        ])}
+        ${p("<strong>Changes.</strong> We may update these terms. We will post the new version on this page and change the date above.")}
+        ${p("<strong>Liability.</strong> SpaceScout is provided as it is. As far as the law allows, we are not responsible for losses that come from a space's condition, or from the conduct of an owner or customer. Nothing in these terms limits a right that the law does not allow us to limit.")}
+        ${p("<strong>Governing law.</strong> These terms are governed by the laws of the Republic of Uganda. [Dispute process to be confirmed.]")}
+
+        ${h("cancel", "Bookings, fees and cancellations")}
+        ${li([
+          "<strong>Booking status.</strong> Instant listings reserve the slot for 30 minutes while payment is confirmed. For listings that need owner approval, the owner has 48 hours to respond. A booking is confirmed only after SpaceScout confirms payment.",
+          "<strong>Prices and fees.</strong> Prices are in Ugandan shillings (UGX). Each booking includes SpaceScout's service fee of 10% of the booking value. The owner receives the rest.",
+          "<strong>Payment.</strong> [Payment methods and instructions to be confirmed.] We do not store card details on SpaceScout.",
+          "<strong>Cancellations.</strong> Each listing states its own cancellation policy, shown before you book. [Refund process and timing to be confirmed.]"
+        ])}
+
+        ${h("privacy", "Privacy notice")}
+        ${p("This notice explains what personal data SpaceScout collects, why, and what you can do about it. It follows Uganda's Data Protection and Privacy Act, 2019. Contact us at [privacy email] with any questions.")}
+        ${li([
+          "<strong>What we collect.</strong> Your name, email, phone number and account type. For owners, your business name. For bookings, the space, date, time, number of guests, booking reference and payment status.",
+          "<strong>Why we use it.</strong> To create and run your account, handle bookings and payment confirmation, let owners and customers contact each other about a booking, send booking updates, prevent fraud, and meet legal duties.",
+          "<strong>Who sees it.</strong> Owners see the name and phone number of a customer only for bookings on their own spaces. SpaceScout staff can see booking details to run the platform. We do not sell your data.",
+          "<strong>Who we share it with.</strong> Service providers that host our database and website, under confidentiality terms. We may also share data when the law requires it.",
+          "<strong>Where it is stored.</strong> Our database is hosted by Supabase in the Asia-Pacific region [confirm region]. Our website is hosted by Vercel.",
+          "<strong>How long we keep it.</strong> [Retention period to be confirmed.] After that, we delete or anonymise it.",
+          "<strong>Your rights.</strong> You can ask for a copy of your data, ask us to correct or delete it, and object to or limit how we use it. Write to [privacy email].",
+          "<strong>Security.</strong> Access to personal data is restricted. Passwords are handled by our sign-in provider and are not stored in readable form. No online system is completely secure, so please keep your password private.",
+          "<strong>Your browser.</strong> We store your sign-in session and your saved spaces in your browser. Clearing your browser data will sign you out and remove saved spaces."
+        ])}
+        <p class="muted small">Questions? Contact [company name] at [contact email] or [phone].</p>
+      </section>`;
+  }
+
   function route() {
     const hash = location.hash.replace(/^#/, "") || "/";
     const [path, qs] = hash.split("?");
@@ -960,8 +1018,7 @@
     if (path === "/admin") return viewAdmin();
     if (path === "/faq") return viewStatic("FAQ", `<div class="panel"><h3>Is payment taken online?</h3><p class="muted">Not yet. Payments are confirmed manually by SpaceScout in this version.</p></div>
       <div class="panel"><h3>Are reviews real?</h3><p class="muted">Demonstration listings show no ratings. Reviews appear only after completed bookings.</p></div>`);
-    if (path === "/policies") return viewStatic("Policies", `<div class="panel"><h3>Cancellation</h3><p class="muted">Each listing states its own cancellation policy, shown before you book.</p></div>
-      <div class="panel"><h3>Privacy</h3><p class="muted">Your details are used only to manage your booking.</p></div>`);
+    if (path === "/policies") return viewPolicies();
     return viewNotFound();
   }
 
@@ -973,6 +1030,21 @@
     e.stopPropagation();
     toggleFav(b.dataset.fav);
   });
+  // Storage notice: the site stores your sign-in and saved spaces in this browser only.
+  try {
+    if (!localStorage.getItem("spacescout_notice_ok")) {
+      const bar = document.createElement("div");
+      bar.className = "notice-bar";
+      bar.setAttribute("role", "region");
+      bar.setAttribute("aria-label", "Storage notice");
+      bar.innerHTML = `<span>SpaceScout keeps you signed in and remembers your saved spaces in this browser. See our <a href="#/policies">policies</a>.</span><button type="button">OK</button>`;
+      bar.querySelector("button").addEventListener("click", () => {
+        try { localStorage.setItem("spacescout_notice_ok", "1"); } catch (e) {}
+        bar.remove();
+      });
+      document.body.appendChild(bar);
+    }
+  } catch (e) {}
   window.addEventListener("hashchange", route);
   app.innerHTML = `<section class="container section"><p class="muted">Loading spaces…</p></section>`;
   loadCatalogue().then(route);

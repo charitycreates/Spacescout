@@ -57,18 +57,18 @@
         <h1>List a space</h1>
         <p class="muted">New listings are reviewed by SpaceScout before they go live.</p>
         <form id="listForm" class="form" novalidate>
-          <div class="field"><label for="l-name">Space name</label><input id="l-name" required /></div>
+          <div class="field"><label for="l-name">Space name</label><input id="l-name" maxlength="80" required /></div>
           <div class="field"><label for="l-cat">Category</label><select id="l-cat">${window.SS_CATEGORIES.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")}</select></div>
           <div class="field"><label for="l-loc">Area in Kampala</label><select id="l-loc">${C.locations.map((l) => `<option>${esc(l)}</option>`).join("")}</select></div>
-          <div class="field"><label for="l-desc">Description</label><textarea id="l-desc" rows="4" required></textarea></div>
+          <div class="field"><label for="l-desc">Description</label><textarea id="l-desc" rows="4" maxlength="1000" required></textarea></div>
           <div class="field"><label for="l-cap">Capacity (guests)</label><input id="l-cap" type="number" min="1" required /></div>
           <div class="field"><label for="l-appr">Booking type</label><select id="l-appr"><option value="instant">Instant (customers can book without your approval)</option><option value="approval">Owner approval (you accept each request)</option></select></div>
           <div class="field"><label for="l-h">Hourly price (UGX)</label><input id="l-h" type="number" min="0" required /></div>
           <div class="field"><label for="l-hd">Half-day price (UGX)</label><input id="l-hd" type="number" min="0" /></div>
           <div class="field"><label for="l-fd">Full-day price (UGX)</label><input id="l-fd" type="number" min="0" /></div>
           <fieldset class="field"><legend>Amenities</legend><div class="checks">${amen}</div></fieldset>
-          <div class="field"><label for="l-rules">Space rules</label><textarea id="l-rules" rows="3"></textarea></div>
-          <div class="field"><label for="l-cancel">Cancellation policy</label><textarea id="l-cancel" rows="2"></textarea></div>
+          <div class="field"><label for="l-rules">Space rules</label><textarea id="l-rules" rows="3" maxlength="500"></textarea></div>
+          <div class="field"><label for="l-cancel">Cancellation policy</label><textarea id="l-cancel" rows="2" maxlength="300"></textarea></div>
           <p id="listMsg" class="notice" hidden></p>
           <button class="btn btn--primary btn--block" type="submit" id="listBtn">Submit for review</button>
         </form>

@@ -320,3 +320,22 @@ button.dl__row--blocked .dl__cell { color: #5e5068; }
 .dl__bk { background: #30213D; color: #F5F0E9; border-radius: 8px; padding: .45rem .75rem; font-size: .84rem; font-weight: 600; display: inline-flex; align-items: center; gap: .45rem; }
 .dl__bk::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #D7A86E; flex: none; }
 .dl__cont { color: #8a7b98; font-size: .84rem; font-style: italic; }
+
+/* ---------- Terms and privacy page ---------- */
+.legal { max-width: 760px; }
+.legal h1 { margin-bottom: .35rem; }
+.legal h2 { font-size: 1.35rem; margin: 2.2rem 0 .6rem; scroll-margin-top: 90px; }
+.legal p, .legal li { line-height: 1.65; color: #3f3450; }
+.legal ul { padding-left: 1.2rem; }
+.legal li { margin-bottom: .6rem; }
+.legal__toc { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.25rem 0 .5rem; }
+.legal__toc a { border: 1px solid #e3dccf; background: #fff; border-radius: 999px; padding: .4rem .85rem; font-size: .88rem; color: #30213D; text-decoration: none; }
+.legal__toc a:hover { background: #f5efe4; }
+
+/* Skip link, for keyboard and screen reader users */
+.skip { position: absolute; left: -9999px; top: 8px; z-index: 100; background: #fff; color: #30213D; padding: .6rem .9rem; border-radius: 8px; font-weight: 600; }
+.skip:focus { left: 16px; }
+/* Storage notice */
+.notice-bar { position: fixed; left: 16px; right: 16px; bottom: 16px; max-width: 640px; margin: 0 auto; background: #30213D; color: #F5F0E9; border-radius: 14px; padding: .9rem 1rem; display: flex; gap: 1rem; align-items: center; justify-content: space-between; font-size: .9rem; z-index: 40; box-shadow: 0 8px 24px rgba(48,33,61,.25); }
+.notice-bar a { color: #D7A86E; }
+.notice-bar button { flex: none; background: #F5F0E9; color: #30213D; border: 0; border-radius: 10px; padding: .5rem .9rem; font-weight: 600; cursor: pointer; }

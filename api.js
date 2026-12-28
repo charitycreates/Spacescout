@@ -21,20 +21,52 @@ window.SSApi = (function () {
     try { if (storage()) { session ? storage().setItem(SESSION_KEY, JSON.stringify(session)) : storage().removeItem(SESSION_KEY); } } catch (e) {}
   }
 
+  // Turns database and sign-in messages into plain language for people using the site.
+  const FRIENDLY = [
+    [/invalid login credentials/i, "Your email or password is not right."],
+    [/email not confirmed/i, "Please confirm your email first. Check your inbox for the link."],
+    [/already (registered|exists)/i, "An account with this email already exists. Try signing in instead."],
+    [/password should be at least/i, "Use a password of at least 8 characters."],
+    [/bookings_no_overlap|exclusion constraint/i, "That time was just taken. Please choose another time."],
+    [/sign in to book/i, "Please sign in first."],
+    [/guest count must be between/i, "The number of guests is more than this space allows."],
+    [/choose a time in the future/i, "Please choose a time later than now."],
+    [/space is not available/i, "This space is not available right now."],
+    [/payment already confirmed/i, "This payment is already confirmed."],
+    [/admins only|permission denied|row-level security|not allowed/i, "You do not have permission to do that."],
+    [/jwt expired|invalid jwt|refresh_token/i, "Your session has ended. Please sign in again."]
+  ];
+  function friendly(message, status) {
+    const hit = FRIENDLY.find(([re]) => re.test(message || ""));
+    if (hit) return hit[1];
+    if (status === 401 || status === 403) return "You do not have permission to do that.";
+    if (status >= 500) return "The service is busy right now. Please try again in a moment.";
+    return "Something went wrong. Please try again.";
+  }
+
   async function raw(path, opts = {}) {
     const headers = { apikey: KEY, "Content-Type": "application/json", ...(opts.headers || {}) };
     if (opts.token) headers.Authorization = "Bearer " + opts.token;
-    const res = await fetch(BASE + path, {
-      method: opts.method || "GET",
-      headers,
-      body: opts.body === undefined ? undefined : JSON.stringify(opts.body)
-    });
+    let res;
+    try {
+      res = await fetch(BASE + path, {
+        method: opts.method || "GET",
+        headers,
+        body: opts.body === undefined ? undefined : JSON.stringify(opts.body)
+      });
+    } catch (e) {
+      const err = new Error("No internet connection. Check your connection and try again.");
+      err.status = 0;
+      throw err;
+    }
     const text = await res.text();
     let data = null;
     try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
     if (!res.ok) {
-      const err = new Error((data && (data.message || data.msg || data.error_description || data.error)) || "Something went wrong. Try again.");
+      const technical = (data && (data.message || data.msg || data.error_description || data.error)) || "";
+      const err = new Error(friendly(String(technical), res.status));
       err.status = res.status;
+      err.technical = technical;
       throw err;
     }
     return data;
